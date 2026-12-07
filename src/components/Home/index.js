@@ -20,26 +20,19 @@ class Home extends Component {
   }
 
   getTeams = async () => {
-    const options = {
-      method: 'GET',
-    }
+    const response = await fetch(teamsApiUrl)
+    const data = await response.json()
 
-    const response = await fetch(teamsApiUrl, options)
+    const updatedTeamsList = data.teams.map(eachTeam => ({
+      id: eachTeam.id,
+      name: eachTeam.name,
+      teamImageUrl: eachTeam.team_image_url,
+    }))
 
-    if (response.ok === true) {
-      const data = await response.json()
-
-      const updatedTeamsList = data.teams.map(eachTeam => ({
-        id: eachTeam.id,
-        name: eachTeam.name,
-        teamImageUrl: eachTeam.team_image,
-      }))
-
-      this.setState({
-        teamsList: updatedTeamsList,
-        isLoading: false,
-      })
-    }
+    this.setState({
+      teamsList: updatedTeamsList,
+      isLoading: false,
+    })
   }
 
   renderLoader = () => (
@@ -63,14 +56,6 @@ class Home extends Component {
   render() {
     const {isLoading} = this.state
 
-    if (isLoading) {
-      return (
-        <div className="home-bg-container">
-          <div className="home-container">{this.renderLoader()}</div>
-        </div>
-      )
-    }
-
     return (
       <div className="home-bg-container">
         <div className="home-container">
@@ -83,7 +68,7 @@ class Home extends Component {
             <h1 className="ipl-heading">IPL Dashboard</h1>
           </div>
 
-          {this.renderTeamsList()}
+          {isLoading ? this.renderLoader() : this.renderTeamsList()}
         </div>
       </div>
     )
